@@ -28,29 +28,62 @@ def clear_screen():
         os.system('clear')
 
 def update_game():
-    global invader_moves, next_shot
 
-    if invader.isalive:
-        invader.move()
-
-        invader_moves += 1
-
-        if invader_moves >= next_shot:
-            invader_laser.shoot(invader)
-            invader_moves = 0
-            next_shot = random.randint(2, 7)
+    global invader_moves, next_shot, formation_direction 
 
     cannon_laser.move()
 
-    invader_laser.move()
+    alive_invaders = []             
+
+    for invader in invaders:                                #* making the formatation move 
+        if invader.isalive:
+            alive_invaders.append(invader)
+
+    if alive_invaders:
+
+        boundary_hit = False
+
+        for invader in alive_invaders:
+            new_x = invader.xcor() + formation_speed * formation_direction
+
+            if abs(new_x) >= WIDTH / 2 - 30:
+                boundary_hit = True
+                break
+
+        if boundary_hit:
+            formation_direction *= -1
+
+            for invader in alive_invaders:
+                invader.sety(invader.ycor() - formation_drop)
+
+        else:
+            for invader in alive_invaders:
+                invader.setx(
+                    invader.xcor() + formation_speed * formation_direction
+                )
+
+    for invader, laser in zip(invaders, invader_lasers):    #* managing the lasers 
+        if invader.isalive:
+            invader.shoot_counter += 1
+            if invader.shoot_counter >= invader.next_shot:
+                laser.shoot(invader)
+                if laser.isshooting:
+                    invader.shoot_counter = 0
+                    invader.next_shot = random.randint(120, 420)
+
+    for laser in invader_lasers:
+        laser.move()
+
+
 
     if invader.isalive and cannon_laser.isshooting:             #* detecting hit to invader 
-        if cannon_laser.distance(invader) < 25:
-            print("INVADER HIT!")
-            cannon_laser.hideturtle()
-            cannon_laser.isshooting = False
-            invader.gothit()
-            score.updatepoints(10)
+        for invader in alive_invaders:
+            if cannon_laser.distance(invader) < 25:
+                print("INVADER HIT!")
+                cannon_laser.hideturtle()
+                cannon_laser.isshooting = False
+                invader.gothit()
+                score.updatepoints(10)
 
     if invader_laser.isshooting and not cannon.gothit:          #* detecting hit to cannon 
         if invader_laser.distance(cannon) < 25:
@@ -73,15 +106,14 @@ def update_game():
                         laser.isshooting = False
                         break
 
-    if invader.isalive:                                         #* invader kamakazi into barrier 
-        for barricade in barricades:
-            if barricade.damagestatus > 0:
-                if abs(invader.xcor() - barricade.xcor()) < 50 and \
-                abs(invader.ycor() - barricade.ycor()) < 20:
-                    barricade.damagestatus = 0
-                    barricade.hideturtle()
-                    invader.gothit()
-                    break
+    for invader in alive_invaders:                             #* position overrun and all is lost
+        if invader.isalive and invader.ycor() <= cannon.ycor() + 40:
+            score.lives = 0
+            score.updatedisplay()
+            print("GAME OVER - ALIENS HAVE OVERRUN THE DEFENSE!")
+            break
+
+
 
     screen.update()
     screen.ontimer(update_game, 16)
@@ -95,10 +127,20 @@ RIGHT = 0
 UP = 90
 LEFT = 180
 DOWN = 270
+ROWS = 3
+COLUMNS = 5
+ROWSPACE = 70
+COLUMNSPACE = 40
 
 invader_moves = 0
 next_shot = random.randint(1, 5)
 barricades = []
+invaders = []
+invader_lasers = []
+formation_direction = 1
+formation_speed = 2
+formation_drop = BASE
+
 
 turtle_colors = [
     "red", "green", "blue", "yellow", "orange", "purple", "pink", "cyan",
@@ -119,9 +161,11 @@ class SpaceInvader(turtle.Turtle):
         self.shapesize(1, 2)
         self.drop_distance = BASE 
         self.isalive = True 
+        self.shoot_counter = 0
+        self.next_shot = random.randint(257, 541)
 
         #? making it move 
-        self.move_speed = 3
+        self.move_speed = 7
         self.direction = 1
 
     def move(self):
@@ -268,7 +312,7 @@ print(art.text2art(day, font='medium'))
 
 screen = turtle.Screen()                                #- create the Turtle screen
 print(screen.getshapes())                               #- just a rabbit hole 
-screen.setup(width=WIDTH, height=HEIGHT)      #- size of the visible window 
+screen.setup(width=WIDTH, height=HEIGHT)                #- size of the visible window 
 screen.screensize(                                      #- size of drawing canvas 
         canvwidth=WIDTH-20,
         canvheight=HEIGHT-20
@@ -278,10 +322,20 @@ screen.bgcolor("black")                                 #- set the background co
 screen.title(day)                                       #- set the window title
 screen.tracer(0)                                        #- disable automatic animation
 
-#!- creating the "game pieces"
+for row in range(ROWS):                                 # - Create invader formation
+    for col in range(COLUMNS):
+        invader = SpaceInvader()
+        x = (col - (COLUMNS - 1) / 2) * ROWSPACE
+        y = 200 - row * COLUMNSPACE
+        invader.goto(x, y)
+        invaders.append(invader)
 
-invader = SpaceInvader()
-invader.goto(0, 200)
+        invader_laser = LaserShot()
+        invader_laser.color("red")
+        invader_laser.direction = -1
+        invader_lasers.append(invader_laser)
+
+
 
 cannon = LaserCannon()
 cannon.goto(0, -250)
@@ -289,10 +343,6 @@ cannon.goto(0, -250)
 cannon_laser = LaserShot()
 cannon_laser.goto(0, -220)
 
-
-invader_laser = LaserShot()
-invader_laser.color("red")
-invader_laser.direction = -1
 
 positions = [
     (-WIDTH/2+BASE*5,-180),

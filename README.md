@@ -137,7 +137,7 @@ Day 100 - Analyze Dealths involving Police in the United States
         
     🏁 Milestone - A moving invader and a player-controlled cannon.
 
-2. Implement Gameplay
+2. Implement Gameplay ✅
 
    a. Implement Cannon Shooting ☑️
         - Use the Space key to fire. ✔
@@ -160,23 +160,28 @@ Day 100 - Analyze Dealths involving Police in the United States
         - Reduce the player's remaining lives.✔
         - Update the scoreboard.✔
 
-   e. Implement Bunker Damage
+   e. Implement Bunker Damage ☑️
             - Validate removal of pong.py library ✔
             - Clean up variable and method names ✔
             - Create 3 barriers with a "list" ✔
             - Setup value and colors for damage (instead of pixels) ✔
-             - Create values and methods to "take the hit" (from both sides) and change color (or remove)
-           
-            
+            - Create values and methods to "take the hit" (from both sides) and change color (or remove) ✔
+            - Destry barrier if colides with an invader ✔
+                       
    🏁 Milestone - A single invader and cannon can shoot, register hits, update scores, and interact with destructible bunkers.
 
 3. Complete the Minimum Viable Prototype
 
    a. Create an Invader Formation
-    - Generate a small group of invaders.
-    - Move the formation together.
-    - Reverse direction at screen boundaries.
-    - Remove individual invaders when destroyed.
+        i. Yes, create list of invaders ✔
+        ii. Figure out how t make them all move together ✔
+        iii. Hmmm, make them all change direction together ✔
+        iv. Collision with barricade ✔
+        v. Collision with cannon ❌
+        vi. Position overrun and game over
+
+        
+        
 
    b. Implement Scoring
     - Award points for destroying invaders.
@@ -253,4 +258,8 @@ Day 100 - Analyze Dealths involving Police in the United States
     c. Evaluate how to decide what each users has access to from site.
 
     d. Perhaps even have a different number of menu items for each user (much much later)
+
+    e. Enable Uncode highting in VSCode.
+
+
 
