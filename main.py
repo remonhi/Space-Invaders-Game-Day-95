@@ -13,7 +13,6 @@ Using Python Turtle, build the classic shoot 'em up game - Space Invaders.
 """
 #! importing modules to following my CONVENTIONS
 
-import pong         # - for the pong game
 import time         # - for time function
 import art          # - for ASCII art
 import turtle       # - for turtle (the old Tcl/Tk) graphics
@@ -29,24 +28,196 @@ def clear_screen():
     else:  # For macOS and Linux (posix-based systems)
         os.system('clear')
 
-#// starting with my CONVENTION of introductory information
+def update_game():
+    global invader1_moves, next_shot
 
-#// setuping APPLICATION LOGIC "layer" for business logic, routing, templates, etc.
+    if invader1.life:
+        invader1.move()
 
-#// setup DATABASE "layer" for business logic, routing, templates, etc.
+        invader1_moves += 1
 
-#// returning to APPLICATION LOGIC for the functions that execute the business logic
+        if invader1_moves >= next_shot:
+            invader1_laser.shoot(invader1)
+            invader1_moves = 0
+            next_shot = random.randint(2, 7)
+
+    cannon_laser.move()
+    invader1_laser.move()
+
+    if invader1.life and cannon_laser.is_firing:
+        if cannon_laser.distance(invader1) < 25:
+            print("INVADER HIT!")
+            cannon_laser.hideturtle()
+            cannon_laser.is_firing = False
+            invader1.hit()
+            scoreboard.add_points(10)
+
+    if invader1_laser.is_firing and not cannon.gothit:
+        if invader1_laser.distance(cannon) < 25:
+            print("CANNON HIT!")
+
+            invader1_laser.hideturtle()
+            invader1_laser.is_firing = False
+
+            cannon.hit()
+            scoreboard.lose_life()
+
+    screen.update()
+    screen.ontimer(update_game, 16)
 
 #! setting up variables
 
-W = 800
-H = 600
-C = 20
-game_over = False
-right_paddle = pong.Paddle((350, 0))
-left_paddle = pong.Paddle((-350, 0))
-ball = pong.Ball()
-scoreboard = pong.Scoreboard()
+BASE = 20
+WIDTH     = 800
+HEIGHT = 600
+RIGHT = 0
+UP = 90
+LEFT = 180
+DOWN = 270
+invader1_moves = 0
+next_shot = random.randint(1, 5)
+
+
+class Invader(turtle.Turtle):
+    def __init__(self):
+        super().__init__()
+        self.shape("circle")
+        self.color("green")
+        self.penup()
+        self.speed("fastest")
+        self.shapesize(1, 2)
+        self.drop_distance = BASE 
+        self.life = True 
+
+
+        #? making it move 
+        self.move_speed = 2
+        self.direction = 1
+
+    def move(self):
+        new_x = self.xcor() + (self.move_speed * self.direction)
+
+        if abs(new_x) >= (WIDTH / 2 - 30):
+            self.direction *= -1
+            self.sety(self.ycor() - self.drop_distance)
+        else:
+            self.setx(new_x)
+
+
+    def hit(self):
+        self.life = False
+        self.color("red")
+        screen.ontimer(self.hideturtle, 300)
+
+
+class Cannon(turtle.Turtle):
+    def __init__(self):
+        super().__init__()
+        self.shape("triangle")
+        self.color("white")
+        self.penup()
+        self.speed("fastest")
+        self.setheading(UP)
+        self.shapesize(stretch_wid=1, stretch_len=2)
+        self.move_speed = 15
+        self.gothit = False 
+
+    def move_left(self):
+        new_x = self.xcor() - self.move_speed
+        if new_x >= -(WIDTH / 2 - 30):
+            self.setx(new_x)
+
+    def move_right(self):
+        new_x = self.xcor() + self.move_speed
+        if new_x <= (WIDTH / 2 - 30):
+            self.setx(new_x)
+
+    def hit(self):
+        if not self.gothit:
+            self.gothit = True
+            self.color("red")
+            screen.ontimer(self.recover, 300)
+
+    def recover(self):
+        self.color("white")
+        self.gothit = False
+
+
+class Bunker(turtle.Turtle):
+    def __init__(self):
+        super().__init__()
+        self.shape("square")
+        self.color("blue")
+        self.penup()
+        self.speed("fastest")
+        self.shapesize(1, 3)
+        self.hit_points = 3
+
+
+class Projectile(turtle.Turtle):
+    def __init__(self):
+        super().__init__()
+        self.shape("square")
+        self.color("yellow")
+        self.penup()
+        self.speed("fastest")
+        self.shapesize(stretch_wid=0.5, stretch_len=0.2)
+        self.hideturtle()
+
+        self.move_speed = 10
+        self.direction = 1
+        self.is_firing = False
+
+    def shoot(self, shooter):
+        if not self.is_firing:
+            self.goto(
+                shooter.xcor(),
+                shooter.ycor() + (20 * self.direction)
+            )
+            self.showturtle()
+            self.is_firing = True
+
+    def move(self):
+        if self.is_firing:
+            self.sety(
+                self.ycor() + (self.move_speed * self.direction)
+            )
+
+            if abs(self.ycor()) > HEIGHT / 2:
+                self.hideturtle()
+                self.is_firing = False
+
+
+
+class Scoreboard(turtle.Turtle):
+    def __init__(self):
+        super().__init__()
+        self.hideturtle()
+        self.penup()
+        self.color("white")
+        self.score = 0
+        self.lives = 3
+
+        self.goto(0, 260)
+        self.update_display()
+
+    def update_display(self):
+        self.clear()
+        self.write(
+            f"Score: {self.score}    Lives: {self.lives}",
+            align="center",
+            font=("Arial", 16, "normal")
+        )
+
+    def add_points(self, points):
+        self.score += points
+        self.update_display()
+
+    def lose_life(self):
+        if self.lives > 0:
+            self.lives -= 1
+            self.update_display()
+
 
 #! getting started
 
@@ -54,55 +225,53 @@ clear_screen()  # - text based
 day = "Day 95 - Space Invaders"
 print(art.text2art(day, font='medium'))
 
-#? setting up the screen
+#! configuring the game environment
 
-screen = turtle.Screen()
-screen.setup(width=W, height=H)
-screen.bgcolor("black")
-screen.title(day)
-screen.tracer(0)                                #- turning off the annimation
-screen.update()                                 #- update the screen because tracer turned off the animation
-screen.listen()
+screen = turtle.Screen()                                #- create the Turtle screen
+print(screen.getshapes())                               #- just a rabbit hole 
+screen.setup(width=WIDTH, height=HEIGHT)      #- size of the visible window 
+screen.screensize(                                      #- size of drawing canvas 
+        canvwidth=WIDTH-20,
+        canvheight=HEIGHT-20
+        )
+screen.getcanvas().update_idletasks()                   #- to update Tkinter before continuing 
+screen.bgcolor("black")                                 #- set the background color to black
+screen.title(day)                                       #- set the window title
+screen.tracer(0)                                        #- disable automatic animation
 
-screen.onkey(right_paddle.up, "Up")             #- establishing the controls 
-screen.onkey(right_paddle.down, "Down")
-screen.onkey(left_paddle.up, "w")
-screen.onkey(left_paddle.down, "s")
+#!- creating the "game pieces"
 
-ball.setheading(random.randint(0, 360))
-ball.setheading(10)
+invader1 = Invader()
+invader1.goto(0, 200)
 
-ball.goto(0, 0)
+cannon = Cannon()
+cannon.goto(0, -250)
 
-while game_over == False:
+cannon_laser = Projectile()
+cannon_laser.goto(0, -220)
 
-    # bounce off top and bottom 
-    if ball.ycor() >= (H/2) or ball.ycor() <= (-H/2):   
-        ball.bounce_wall()
-        print("bounce off the wall")
 
-    # bounce off paddle
-    if ball.distance(right_paddle) < 50 and ball.xcor() > (H/2-C) or ball.distance(left_paddle) < 50 and ball.xcor() < -(H/2-C):
-        ball.bounce_paddle()
-        print("bounce off the paddle")
+invader1_laser = Projectile()
+invader1_laser.color("red")
+invader1_laser.direction = -1
 
-    # miss by player and start moving in the opposite direction
-    if ball.xcor() >= (W/2) or ball.xcor() <= (-W/2):
-        if ball.xcor() >= (W/2):
-            scoreboard.left_score += 1
-            scoreboard.board_update()
-        elif ball.xcor() <= (-W/2):
-            scoreboard.right_score += 1
-            scoreboard.board_update()
 
-        ball.goto(0, 0)
-        ball.setheading(180 - ball.heading())
-        screen.update()
-        time.sleep(3)
-        print("reset after miss by player")
+barricade1 = Bunker()
+barricade2 = Bunker()
+barricade3 = Bunker()
 
-    ball.move()
-    screen.update()
-    time.sleep(0.02)
+barricade1.goto(-WIDTH/2+BASE*5,-180)
+barricade2.goto(0,-180)
+barricade3.goto(WIDTH/2-BASE*5,-180)
 
-screen.exitonclick()
+scoreboard = Scoreboard()
+
+screen.update()                                         #- manually refresh the screen
+screen.listen()                                         #- enable keyboard event listening
+screen.onkey(cannon.move_left, "Left")
+screen.onkey(cannon.move_right, "Right")
+screen.onkey(lambda: cannon_laser.shoot(cannon), "space")
+update_game()
+screen.mainloop()
+
+
