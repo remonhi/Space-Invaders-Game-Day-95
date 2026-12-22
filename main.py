@@ -16,7 +16,6 @@ Using Python Turtle, build the classic shoot 'em up game - Space Invaders.
 import time         # - for time function
 import art          # - for ASCII art
 import turtle       # - for turtle (the old Tcl/Tk) graphics
-import time         # - for time functions
 import random       # - for random number generation
 import os           # - for OS commands to clear the screen
 
@@ -29,38 +28,60 @@ def clear_screen():
         os.system('clear')
 
 def update_game():
-    global invader1_moves, next_shot
+    global invader_moves, next_shot
 
-    if invader1.life:
-        invader1.move()
+    if invader.isalive:
+        invader.move()
 
-        invader1_moves += 1
+        invader_moves += 1
 
-        if invader1_moves >= next_shot:
-            invader1_laser.shoot(invader1)
-            invader1_moves = 0
+        if invader_moves >= next_shot:
+            invader_laser.shoot(invader)
+            invader_moves = 0
             next_shot = random.randint(2, 7)
 
     cannon_laser.move()
-    invader1_laser.move()
 
-    if invader1.life and cannon_laser.is_firing:
-        if cannon_laser.distance(invader1) < 25:
+    invader_laser.move()
+
+    if invader.isalive and cannon_laser.isshooting:             #* detecting hit to invader 
+        if cannon_laser.distance(invader) < 25:
             print("INVADER HIT!")
             cannon_laser.hideturtle()
-            cannon_laser.is_firing = False
-            invader1.hit()
-            scoreboard.add_points(10)
+            cannon_laser.isshooting = False
+            invader.gothit()
+            score.updatepoints(10)
 
-    if invader1_laser.is_firing and not cannon.gothit:
-        if invader1_laser.distance(cannon) < 25:
+    if invader_laser.isshooting and not cannon.gothit:          #* detecting hit to cannon 
+        if invader_laser.distance(cannon) < 25:
             print("CANNON HIT!")
 
-            invader1_laser.hideturtle()
-            invader1_laser.is_firing = False
+            invader_laser.hideturtle()
+            invader_laser.isshooting = False
 
-            cannon.hit()
-            scoreboard.lose_life()
+            cannon.lostlife()
+            score.updatelives()
+
+    for laser in [cannon_laser, invader_laser]:                 #* barrier taking a hit from cannon or invader  
+        if laser.isshooting:
+            for barricade in barricades:
+                if barricade.damagestatus > 0:
+                    if laser.distance(barricade) < 35:
+                        print("BARRICADE HIT!")
+                        barricade.gothit()
+                        laser.hideturtle()
+                        laser.isshooting = False
+                        break
+
+    if invader.isalive:                                         #* invader kamakazi into barrier 
+        for barricade in barricades:
+            if barricade.damagestatus > 0:
+                if abs(invader.xcor() - barricade.xcor()) < 50 and \
+                abs(invader.ycor() - barricade.ycor()) < 20:
+                    barricade.damagestatus = 0
+                    barricade.hideturtle()
+                    invader.gothit()
+                    break
 
     screen.update()
     screen.ontimer(update_game, 16)
@@ -74,11 +95,21 @@ RIGHT = 0
 UP = 90
 LEFT = 180
 DOWN = 270
-invader1_moves = 0
+
+invader_moves = 0
 next_shot = random.randint(1, 5)
+barricades = []
+
+turtle_colors = [
+    "red", "green", "blue", "yellow", "orange", "purple", "pink", "cyan",
+    "magenta", "brown", "black", "white", "gray", "gold", "silver",
+    "darkblue", "lightgreen", "tomato", "lavender", "peachpuff",
+    "deepskyblue", "forestgreen", "lightsalmon"
+]
 
 
-class Invader(turtle.Turtle):
+
+class SpaceInvader(turtle.Turtle):
     def __init__(self):
         super().__init__()
         self.shape("circle")
@@ -87,11 +118,10 @@ class Invader(turtle.Turtle):
         self.speed("fastest")
         self.shapesize(1, 2)
         self.drop_distance = BASE 
-        self.life = True 
-
+        self.isalive = True 
 
         #? making it move 
-        self.move_speed = 2
+        self.move_speed = 3
         self.direction = 1
 
     def move(self):
@@ -104,13 +134,13 @@ class Invader(turtle.Turtle):
             self.setx(new_x)
 
 
-    def hit(self):
-        self.life = False
+    def gothit(self):
+        self.isalive = False
         self.color("red")
         screen.ontimer(self.hideturtle, 300)
 
 
-class Cannon(turtle.Turtle):
+class LaserCannon(turtle.Turtle):
     def __init__(self):
         super().__init__()
         self.shape("triangle")
@@ -122,17 +152,17 @@ class Cannon(turtle.Turtle):
         self.move_speed = 15
         self.gothit = False 
 
-    def move_left(self):
+    def moveleft(self):
         new_x = self.xcor() - self.move_speed
         if new_x >= -(WIDTH / 2 - 30):
             self.setx(new_x)
 
-    def move_right(self):
+    def moveright(self):
         new_x = self.xcor() + self.move_speed
         if new_x <= (WIDTH / 2 - 30):
             self.setx(new_x)
 
-    def hit(self):
+    def lostlife(self):
         if not self.gothit:
             self.gothit = True
             self.color("red")
@@ -143,7 +173,7 @@ class Cannon(turtle.Turtle):
         self.gothit = False
 
 
-class Bunker(turtle.Turtle):
+class Barricade(turtle.Turtle):
     def __init__(self):
         super().__init__()
         self.shape("square")
@@ -151,10 +181,19 @@ class Bunker(turtle.Turtle):
         self.penup()
         self.speed("fastest")
         self.shapesize(1, 3)
-        self.hit_points = 3
+        self.damagestatus = 4
 
 
-class Projectile(turtle.Turtle):
+    def gothit(self):
+            if self.damagestatus > 0: 
+                self.damagestatus -= 1
+                if self.damagestatus == 3: self.color("cyan")
+                elif self.damagestatus == 2: self.color("orange")
+                elif self.damagestatus == 1: self.color("red")
+                elif self.damagestatus == 0: self.hideturtle()
+                                                
+
+class LaserShot(turtle.Turtle):
     def __init__(self):
         super().__init__()
         self.shape("square")
@@ -166,30 +205,30 @@ class Projectile(turtle.Turtle):
 
         self.move_speed = 10
         self.direction = 1
-        self.is_firing = False
+        self.isshooting = False
 
     def shoot(self, shooter):
-        if not self.is_firing:
+        if not self.isshooting:
             self.goto(
                 shooter.xcor(),
                 shooter.ycor() + (20 * self.direction)
             )
             self.showturtle()
-            self.is_firing = True
+            self.isshooting = True
 
     def move(self):
-        if self.is_firing:
+        if self.isshooting:
             self.sety(
                 self.ycor() + (self.move_speed * self.direction)
             )
 
             if abs(self.ycor()) > HEIGHT / 2:
                 self.hideturtle()
-                self.is_firing = False
+                self.isshooting = False
 
 
 
-class Scoreboard(turtle.Turtle):
+class ScoreBoard(turtle.Turtle):
     def __init__(self):
         super().__init__()
         self.hideturtle()
@@ -199,9 +238,9 @@ class Scoreboard(turtle.Turtle):
         self.lives = 3
 
         self.goto(0, 260)
-        self.update_display()
+        self.updatedisplay()
 
-    def update_display(self):
+    def updatedisplay(self):
         self.clear()
         self.write(
             f"Score: {self.score}    Lives: {self.lives}",
@@ -209,14 +248,14 @@ class Scoreboard(turtle.Turtle):
             font=("Arial", 16, "normal")
         )
 
-    def add_points(self, points):
+    def updatepoints(self, points):
         self.score += points
-        self.update_display()
+        self.updatedisplay()
 
-    def lose_life(self):
+    def updatelives(self):
         if self.lives > 0:
             self.lives -= 1
-            self.update_display()
+            self.updatedisplay()
 
 
 #! getting started
@@ -241,35 +280,39 @@ screen.tracer(0)                                        #- disable automatic ani
 
 #!- creating the "game pieces"
 
-invader1 = Invader()
-invader1.goto(0, 200)
+invader = SpaceInvader()
+invader.goto(0, 200)
 
-cannon = Cannon()
+cannon = LaserCannon()
 cannon.goto(0, -250)
 
-cannon_laser = Projectile()
+cannon_laser = LaserShot()
 cannon_laser.goto(0, -220)
 
 
-invader1_laser = Projectile()
-invader1_laser.color("red")
-invader1_laser.direction = -1
+invader_laser = LaserShot()
+invader_laser.color("red")
+invader_laser.direction = -1
+
+positions = [
+    (-WIDTH/2+BASE*5,-180),
+    (0,-180),
+    (WIDTH/2-BASE*5,-180),
+]
+
+for position in positions:
+    barricade = Barricade()
+    barricade.goto(position)
+    barricades.append(barricade)
 
 
-barricade1 = Bunker()
-barricade2 = Bunker()
-barricade3 = Bunker()
 
-barricade1.goto(-WIDTH/2+BASE*5,-180)
-barricade2.goto(0,-180)
-barricade3.goto(WIDTH/2-BASE*5,-180)
-
-scoreboard = Scoreboard()
+score = ScoreBoard()
 
 screen.update()                                         #- manually refresh the screen
 screen.listen()                                         #- enable keyboard event listening
-screen.onkey(cannon.move_left, "Left")
-screen.onkey(cannon.move_right, "Right")
+screen.onkey(cannon.moveleft, "Left")
+screen.onkey(cannon.moveright, "Right")
 screen.onkey(lambda: cannon_laser.shoot(cannon), "space")
 update_game()
 screen.mainloop()

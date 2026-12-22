@@ -161,14 +161,11 @@ Day 100 - Analyze Dealths involving Police in the United States
         - Update the scoreboard.✔
 
    e. Implement Bunker Damage
-            - Clean up variable and method names
-            - Create 3 barriers with a "list" 
-            - Setup value and colors for damage (instead of pixels)
-                - 3 HP: Blue, undamaged.
-                - 2 HP: Orange, lightly damaged.
-                - 1 HP: Red, heavily damaged.
-                - 0 HP: Remove the section.
-            - Create values and methods to "take the hit" (from both sides) and change color (or remove)
+            - Validate removal of pong.py library ✔
+            - Clean up variable and method names ✔
+            - Create 3 barriers with a "list" ✔
+            - Setup value and colors for damage (instead of pixels) ✔
+             - Create values and methods to "take the hit" (from both sides) and change color (or remove)
            
             
    🏁 Milestone - A single invader and cannon can shoot, register hits, update scores, and interact with destructible bunkers.
@@ -235,11 +232,9 @@ Day 100 - Analyze Dealths involving Police in the United States
 
     Going Forward - 
  
-    First, as I think about using Turtle
-    Second, again planning a daily
-    3rd, only using LLM to consult 
-
-
+        First, as I think about using Turtle
+        Second, again planning a daily
+        3rd, only using LLM to consult 
 
     Lesson Learned - The biggest lesson for me was understanding the difference between solving a problem and continuously optimizing a solution. I spent considerable time adjusting detection regions, thresholds, screenshot methods, and timing parameters in pursuit of consistent performance. Some experiments improved the results, while others introduced additional complications. At one point, I found myself moving between PyAutoGUI, Pillow, OpenCV, and MSS, adding complexity to a project that had already demonstrated much of its intended functionality.  Second, I learned the basics of using PyAutoGUI and Pillow. I might have a use for these tools in the future, although I wonder whether other Python libraries might be better suited to similar requirements. Finally, I was reminded that debugging is not always about finding another line of code to change. Sometimes the limitations involve execution speed, system behavior, or the tools being used. Understanding those limitations is just as valuable as writing the application itself.  In other words, PATIENCE & PERSISTENCE!
 
