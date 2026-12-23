@@ -102,7 +102,7 @@ Day 100 - Analyze Dealths involving Police in the United States
 
         After "consulting", came up with the outline in 'Development Work' section that is a M.V.P. - Minimum Viable Prototype.  
     
-### TBD, Development Work
+### 12/20/26-12/22/26, Development Work
 
 1. Establish the Foundation ✅
 
@@ -134,8 +134,6 @@ Day 100 - Analyze Dealths involving Police in the United States
     e. Create more Baricades ☑️
         - Make 2 more (and don't plan for anymore) ✔
         - Think about changing color, but don't put in logic yet. ❌
-        
-    🏁 Milestone - A moving invader and a player-controlled cannon.
 
 2. Implement Gameplay ✅
 
@@ -168,9 +166,7 @@ Day 100 - Analyze Dealths involving Police in the United States
             - Create values and methods to "take the hit" (from both sides) and change color (or remove) ✔
             - Destry barrier if colides with an invader ✔
                        
-   🏁 Milestone - A single invader and cannon can shoot, register hits, update scores, and interact with destructible bunkers. - tag 'prototype' 
-
-3. Complete the Minimum Viable Prototype
+3. Complete the Minimum Viable Prototype ✅
 
    a. Create an invader formation - tag 'formation' ☑️
         i. Yes, create list of invaders ✔
@@ -190,66 +186,44 @@ Day 100 - Analyze Dealths involving Police in the United States
             - Issue with losing life
             - Issue with barricade working
         - Formation Destroyed ✔
+        - Setup gamerunning status ✔
 
+    c. Test all end game conditions  ☑️
+        1. Lives Lost - Stop moving the formation ✔
+        2. Position Overrun - Stop moving the formation ✔
+        3. Invastion Stopped - All invaders killed and permanent status update ✔
+        4. Restart Game - Allow the player to restart the game after lost lives, overrun, or victory ✔
+        5. Quit Game - Setup option to quit game at any time ✔
 
-    c. End game 
-        - End game when all lives are lost and stop moving the formation
-        - End game when position overrun and stop moving the formation
-        - Display message when all invaders killed
-        - Allow the player to restart the game.
-        - Setup option to quit game at any time 
-
-   c. Clean ujp the code 
-        - Look for ! TESTING NOW WITH UNLIMITED LIVES, BUT NEED TO CHANGE LATER 
-        - Clean up comments
-        - Note out of scope making this perfectly like the game
-            
-   🏁 Milestone - A playable Space Invaders MVP with movement, shooting, collision detection, scoring, destructible bunkers, and win/loss conditions.
-
-
-### TBD, Wrapping Up 
+   d. Cleaning up the code ☑️
+        - Look for ! TESTING NOW WITH UNLIMITED LIVES, BUT NEED TO CHANGE LATER ✔
+        - Clean up comments ✔
+        - Note out of scope making this perfectly like the game ✔
+        - "Code Review" with copilot ✔
+        
+### 12/22/26, Wrapping Up ✅
 
 1. Documentation (updating README.md) - 
 
-2. Revision Control (updating Git Hub) - 
+2. Revision Control (updating requirements.txt Git Hub) -
 
-    Update requirements.txt →
+3.  Lesson -
 
-        source venv/bin/activate
-        pip freeze > requirements.txt
+Overview - Well, working with Python's Turtle module has been a **grind** for me. Overall, I do not have much interest in desktop graphics development. However, I appreciate the opportunity this project provided to explore object-oriented programming (OOP) more deeply. After researching the origins of Space Invaders, I also gained a greater appreciation for modern development tools. I am certainly glad I did not have to build the hardware and then program the game in Assembly language! The most interesting aspect of this project was making the different game objects interact with one another. I also enjoyed learning how to establish a game loop using `screen.mainloop()` and a separate function to coordinate what happens during each update. As the pieces started working together, the entire process began to feel like a tennis match, with events and responses going back and forth.
 
-    Push to Git Hub (with naming convention) →
+Product - Yes, I had to resist going down too many rabbit holes on this project, but I still managed to explore a few! I first  developed a working prototype with a single invader; however, once that was functioning, I could not resist expanding the game to include multiple invaders moving together in formation. I organized the invaders into a list (similar to an array) to manage them collectively. This introduced additional challenges involving movement, collision detection, and coordinating the behavior of multiple objects. I encountered a few obstacles along the way, which required additional research, debugging, and consultation. Ultimately, I was able to bring the different components together into a functioning game.
 
-        git status
-        git add .
-        git commit -m "Day 95 - Space Invaders Game completed"
-        git push origin main
-        git tag -a day95 -m "Space Invaders Game completed"
-        git push origin day95
+Code - The source code is available on GitHub → https://github.com/remonhi/Space-Invaders-Game-Day-95.  The implementation uses Python's Turtle module, with object-oriented programming to manage the game's components and interactions.
 
+Going Forward -
 
+    1. Explore OOP best practices
+    2. Maintain a daily coding routine
+    3. Use LLMs primarily for consultation
 
-
-5.  Lesson -
-
-    Overview - This project was interesting because the baseline Python development was the easy part. The goal was to automate Google's Dinosaur Game by identifying the dinosaur on the screen, detecting approaching obstacles, and simulating keyboard input to make the dinosaur jump. The specific requirement was to use PyAutoGUI and Pillow for image recognition, pixel analysis, and timing logic. The real challenge was not writing the Python code but getting the different components (one being my development laptop) to work together consistently. What initially seemed like a relatively straightforward automation project turned into another rabbit hole involving screenshot performance, detection thresholds, screen coordinates, and debugging. Even with help from my “favorite” LLM, I spent days troubleshooting, determined to make it work.  Then something clicked that this was a class project, not a “real-world” product.
-
-    Product - Well, I have something that partially works. It jumps over the first obstacle but crashes into the second. Again, this is more of a prototype than a fully vetted product.
-
-    Code - The source code is available at: https://github.com/remonhi/Automate-the-Google-Dinosaur-Game-Day-94-. The implementation uses Python, PyAutoGUI, and Pillow for screen recognition, image processing, obstacle detection, and simulated keyboard input. The project also incorporates multiscale image matching, configurable detection thresholds, and screenshot-based debugging.
-
-    Going Forward - 
- 
-        First, as I think about using Turtle
-        Second, again planning a daily
-        3rd, only using LLM to consult 
-
-    Lesson Learned - The biggest lesson for me was understanding the difference between solving a problem and continuously optimizing a solution. I spent considerable time adjusting detection regions, thresholds, screenshot methods, and timing parameters in pursuit of consistent performance. Some experiments improved the results, while others introduced additional complications. At one point, I found myself moving between PyAutoGUI, Pillow, OpenCV, and MSS, adding complexity to a project that had already demonstrated much of its intended functionality.  Second, I learned the basics of using PyAutoGUI and Pillow. I might have a use for these tools in the future, although I wonder whether other Python libraries might be better suited to similar requirements. Finally, I was reminded that debugging is not always about finding another line of code to change. Sometimes the limitations involve execution speed, system behavior, or the tools being used. Understanding those limitations is just as valuable as writing the application itself.  In other words, PATIENCE & PERSISTENCE!
-
+Lessons Learned - This project gave me an opportunity to become more familiar with OOP. I created separate classes for the game's components, allowing each object to manage its own attributes and behavior. I also reinforced my understanding of Python lists, iteration, and managing collections of objects. One particularly useful discovery was the `zip()` function, which helped me associate individual invaders with their corresponding laser objects. Another important lesson was understanding event-driven programming and game-state management. Using `screen.mainloop()` alongside scheduled updates helped me understand how a game continuously responds to events without relying on a traditional `while` loop. I also discovered just how involved game development can become. Managing movement, collisions, scoring, lives, victory conditions, and restarting requires careful coordination between multiple objects and states. This made me wonder how similar principles might apply to programming drones, robots, and other systems that must continuously monitor conditions and respond to changing environments. Although I may find another use for Turtle in the future, I am curious about exploring alternative libraries and frameworks for graphics and game development. My biggest takeaway is that desktop graphics may not be my preferred area of development, this project reinforced the value of OOP, event-driven programming, and understanding how independent components work together to create a functioning system. 
   
-
-
-6.  Future -
+4.  Future -
 
     a. With next 'Portfolio Website' project...
         i. First come up with a 'short_footer.html' to import 
@@ -260,9 +234,11 @@ Day 100 - Analyze Dealths involving Police in the United States
     
     c. Evaluate how to decide what each users has access to from site.
 
-    d. Perhaps even have a different number of menu items for each user (much much later)
+    d. Perhaps even have a different number of menu items for each user (much much later).
 
     e. Enable Uncode highting in VSCode.
+
+    f. Find application to track my "keyboard time" for development. .
 
 
 

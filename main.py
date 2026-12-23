@@ -27,15 +27,18 @@ def clear_screen():
     else:  # For macOS and Linux (posix-based systems)
         os.system('clear')
 
-def update_game():
+def updatinggame():
 
-    global invader_moves, next_shot, formation_direction, victory 
+    global invadermoves, nextshot, formationdirection, victory, gamerunning
     
-    alive_invaders = []     
+    if not gamerunning:                                     #* if game is over 
+        return
+
+    alive_invaders = []                                     #* making the invaders move 
 
     alldestroyed = True        
 
-    for invader in invaders:                                #* making the formatation move 
+    for invader in invaders:                                 
         if invader.isalive:
             alive_invaders.append(invader)
 
@@ -44,14 +47,14 @@ def update_game():
         boundary_hit = False
 
         for invader in alive_invaders:
-            new_x = invader.xcor() + formation_speed * formation_direction
+            new_x = invader.xcor() + formation_speed * formationdirection
 
             if abs(new_x) >= WIDTH / 2 - 30:
                 boundary_hit = True
                 break
 
         if boundary_hit:
-            formation_direction *= -1
+            formationdirection *= -1
 
             for invader in alive_invaders:
                 invader.sety(invader.ycor() - formation_drop)
@@ -59,9 +62,8 @@ def update_game():
         else:
             for invader in alive_invaders:
                 invader.setx(
-                    invader.xcor() + formation_speed * formation_direction
+                    invader.xcor() + formation_speed * formationdirection
                 )
-
 
     for invader, laser in zip(invaders, invader_lasers):         #* managing the lasers 
         if invader.isalive:
@@ -89,12 +91,12 @@ def update_game():
                         laser.isshooting = False
                         break
 
+
+
     for invader in invaders:                                    #* check whether all invaders have been destroyed
         if invader.isalive:
             alldestroyed = False
             break
-
-
 
     if cannon_laser.isshooting:                                 #* detecting hit to invader 
         for invader in alive_invaders:
@@ -106,6 +108,11 @@ def update_game():
                 score.updatepoints(10)
                 break
 
+    if alldestroyed and score.lives > 0 and not victory:        #* okay, a win  
+        victory = True
+        gamerunning = False
+        gamestatus.updatestatus("INVASION STOPPED!",permanent=True)
+
     for laser in invader_lasers:                                 #* detecting hit to cannon 
         if laser.isshooting and not cannon.gothit:         
             if laser.distance(cannon) < 25:
@@ -115,24 +122,99 @@ def update_game():
                 cannon.lostlife()
                 gamestatus.updatestatus("CANNON HIT!")
                 score.updatelives()
+                if score.lives <= 0:
+                    gamerunning = False
+                    gamestatus.updatestatus("NO LIVES!",permanent=True)
                 break 
 
-    #if alldestroyed and score.lives > 0:    #! TESTING NOW WITH UNLIMITED LIVES, BUT NEED TO CHANGE LATER 
-    if alldestroyed:
-        gamestatus.updatestatus("INVASION STOPPED!")
-        victory = True 
+
+
 
     for invader in alive_invaders:                             #* position overrun and all is lost
         if invader.isalive and invader.ycor() <= cannon.ycor() + 40:
-            score.lives = 0
+            gamerunning = False 
             score.updatedisplay()
-            gamestatus.updatestatus("POSITION OVERRUN!")
+            gamestatus.updatestatus("POSITION OVERRUN!",permanent=True)
             break
 
-
-
     screen.update()
-    screen.ontimer(update_game, 16)
+    if gamerunning: screen.ontimer(updatinggame, 16)
+
+
+def quitinggame():
+    global gamerunning, quitpending
+
+    if quitpending:
+        return
+
+    quitpending = True
+    gamerunning = False
+
+    gamestatus.updatestatus("QUITTING GAME", permanent=True)
+    screen.update()
+
+    screen.ontimer(screen.bye, 1500)
+
+def restartinggame():
+    global gamerunning, victory, formationdirection, restartpending
+    if gamerunning or restartpending:
+        return
+    restartpending = True
+
+    gamestatus.updatestatus("RESTARTING GAME", permanent=True)
+    screen.update()
+
+    def finishrestart():
+        global gamerunning, victory, formationdirection, restartpending
+
+        restartpending = False
+        victory = False
+        formationdirection = 1
+
+        score.score = 0
+        score.lives = 3
+        score.updatedisplay()
+
+        gamestatus.ispermanent = False
+        gamestatus.hidestatus()
+
+        cannon.goto(0, -250)
+        cannon.color("white")
+        cannon.gothit = False
+
+        cannon_laser.hideturtle()
+        cannon_laser.isshooting = False
+        cannon_laser.goto(0, -220)
+
+        for index, invader in enumerate(invaders):
+            row = index // COLUMNS
+            col = index % COLUMNS
+
+            x = (col - (COLUMNS - 1) / 2) * ROWSPACE
+            y = 200 - row * COLUMNSPACE
+
+            invader.goto(x, y)
+            invader.color("green")
+            invader.isalive = True
+            invader.showturtle()
+            invader.shoot_counter = 0
+            invader.next_shot = random.randint(257, 541)
+
+        for laser in invader_lasers:
+            laser.hideturtle()
+            laser.isshooting = False
+
+        for barricade in barricades:
+            barricade.damagestatus = 4
+            barricade.color("blue")
+            barricade.showturtle()
+
+        screen.update()
+
+        gamerunning = True
+        screen.ontimer(updatinggame, 16)
+
+    screen.ontimer(finishrestart, 3000)
 
 #! setting up variables
 
@@ -148,26 +230,18 @@ COLUMNS = 5
 ROWSPACE = 70
 COLUMNSPACE = 40
 
-invader_moves = 0
-next_shot = random.randint(257, 541)
+invadermoves = 0
+nextshot = random.randint(257, 541)
 barricades = []
 invaders = []
 invader_lasers = []
-formation_direction = 1
+formationdirection = 1
 formation_speed = 2
 formation_drop = BASE
 victory = False 
-
-
-
-turtle_colors = [
-    "red", "green", "blue", "yellow", "orange", "purple", "pink", "cyan",
-    "magenta", "brown", "black", "white", "gray", "gold", "silver",
-    "darkblue", "lightgreen", "tomato", "lavender", "peachpuff",
-    "deepskyblue", "forestgreen", "lightsalmon"
-]
-
-
+gamerunning = True 
+restartpending = False
+quitpending = False
 
 class SpaceInvader(turtle.Turtle):
     def __init__(self):
@@ -181,8 +255,6 @@ class SpaceInvader(turtle.Turtle):
         self.isalive = True 
         self.shoot_counter = 0
         self.next_shot = random.randint(257, 541)
-
-        #? making it move 
         self.move_speed = 7
         self.direction = 1
 
@@ -195,12 +267,10 @@ class SpaceInvader(turtle.Turtle):
         else:
             self.setx(new_x)
 
-
     def gothit(self):
         self.isalive = False
         self.color("red")
         screen.ontimer(self.hideturtle, 300)
-
 
 class LaserCannon(turtle.Turtle):
     def __init__(self):
@@ -234,7 +304,6 @@ class LaserCannon(turtle.Turtle):
         self.color("white")
         self.gothit = False
 
-
 class Barricade(turtle.Turtle):
     def __init__(self):
         super().__init__()
@@ -244,7 +313,6 @@ class Barricade(turtle.Turtle):
         self.speed("fastest")
         self.shapesize(1, 3)
         self.damagestatus = 4
-
 
     def gothit(self):
             if self.damagestatus > 0: 
@@ -263,7 +331,6 @@ class LaserShot(turtle.Turtle):
         self.speed("fastest")
         self.shapesize(stretch_wid=0.5, stretch_len=0.2)
         self.hideturtle()
-
         self.move_speed = 10
         self.direction = 1
         self.isshooting = False
@@ -287,8 +354,6 @@ class LaserShot(turtle.Turtle):
                 self.hideturtle()
                 self.isshooting = False
 
-
-
 class ScoreBoard(turtle.Turtle):
     def __init__(self):
         super().__init__()
@@ -297,7 +362,6 @@ class ScoreBoard(turtle.Turtle):
         self.color("white")
         self.score = 0
         self.lives = 3
-
         self.goto(0, 260)
         self.updatedisplay()
 
@@ -318,7 +382,6 @@ class ScoreBoard(turtle.Turtle):
             self.lives -= 1
             self.updatedisplay()
 
-
 class StatusMessage(turtle.Turtle):
     def __init__(self):
         super().__init__()
@@ -326,31 +389,43 @@ class StatusMessage(turtle.Turtle):
         self.penup()
         self.color("yellow")
         self.goto(0, 230)
+        self.ispermanent = False
 
-    def updatestatus(self, message):
+    def updatestatus(self, message, permanent=False):
+        self.ispermanent = permanent
         self.clear()
+
+        self.goto(0, 215)
         self.write(
             message,
             align="center",
             font=("Arial", 14, "bold")
         )
 
-        screen.ontimer(self.hidestatus, 1000)
+        if permanent:
+            self.goto(0, 180)
+            self.write(
+                "Q/q to Quit or R/r to Play Again",
+                align="center",
+                font=("Arial", 12, "normal")
+            )
 
+        if not permanent:
+            screen.ontimer(self.hidestatus, 1000)
 
     def hidestatus(self):
+        if not self.ispermanent:
             self.clear()
 
 #! getting started
 
-clear_screen()  # - text based
+clear_screen()                                          #- for command prompt 
 day = "Day 95 - Space Invaders"
 print(art.text2art(day, font='medium'))
 
 #! configuring the game environment
 
 screen = turtle.Screen()                                #- create the Turtle screen
-print(screen.getshapes())                               #- just a rabbit hole 
 screen.setup(width=WIDTH, height=HEIGHT)                #- size of the visible window 
 screen.screensize(                                      #- size of drawing canvas 
         canvwidth=WIDTH-20,
@@ -361,7 +436,7 @@ screen.bgcolor("black")                                 #- set the background co
 screen.title(day)                                       #- set the window title
 screen.tracer(0)                                        #- disable automatic animation
 
-for row in range(ROWS):                                 # - Create invader formation
+for row in range(ROWS):                                 #- create invader formation
     for col in range(COLUMNS):
         invader = SpaceInvader()
         x = (col - (COLUMNS - 1) / 2) * ROWSPACE
@@ -373,8 +448,6 @@ for row in range(ROWS):                                 # - Create invader forma
         invader_laser.color("red")
         invader_laser.direction = -1
         invader_lasers.append(invader_laser)
-
-
 
 cannon = LaserCannon()
 cannon.goto(0, -250)
@@ -393,8 +466,6 @@ for position in positions:
     barricade.goto(position)
     barricades.append(barricade)
 
-
-
 score = ScoreBoard()
 gamestatus = StatusMessage()
 
@@ -402,8 +473,12 @@ screen.update()                                         #- manually refresh the 
 screen.listen()                                         #- enable keyboard event listening
 screen.onkey(cannon.moveleft, "Left")
 screen.onkey(cannon.moveright, "Right")
+screen.onkey(quitinggame, "q")
+screen.onkey(quitinggame, "Q")
+screen.onkey(restartinggame, "r")
+screen.onkey(restartinggame, "R")
 screen.onkey(lambda: cannon_laser.shoot(cannon), "space")
-update_game()
+updatinggame()
 screen.mainloop()
 
 
