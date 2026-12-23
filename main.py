@@ -29,11 +29,11 @@ def clear_screen():
 
 def update_game():
 
-    global invader_moves, next_shot, formation_direction 
+    global invader_moves, next_shot, formation_direction, victory 
+    
+    alive_invaders = []     
 
-    cannon_laser.move()
-
-    alive_invaders = []             
+    alldestroyed = True        
 
     for invader in invaders:                                #* making the formatation move 
         if invader.isalive:
@@ -62,55 +62,71 @@ def update_game():
                     invader.xcor() + formation_speed * formation_direction
                 )
 
-    for invader, laser in zip(invaders, invader_lasers):    #* managing the lasers 
+
+    for invader, laser in zip(invaders, invader_lasers):         #* managing the lasers 
         if invader.isalive:
             invader.shoot_counter += 1
             if invader.shoot_counter >= invader.next_shot:
                 laser.shoot(invader)
                 if laser.isshooting:
                     invader.shoot_counter = 0
-                    invader.next_shot = random.randint(120, 420)
+                    invader.next_shot = random.randint(257, 541)
 
     for laser in invader_lasers:
         laser.move()
 
+    cannon_laser.move()                                         #* moving the cannon
 
-
-    if invader.isalive and cannon_laser.isshooting:             #* detecting hit to invader 
-        for invader in alive_invaders:
-            if cannon_laser.distance(invader) < 25:
-                print("INVADER HIT!")
-                cannon_laser.hideturtle()
-                cannon_laser.isshooting = False
-                invader.gothit()
-                score.updatepoints(10)
-
-    if invader_laser.isshooting and not cannon.gothit:          #* detecting hit to cannon 
-        if invader_laser.distance(cannon) < 25:
-            print("CANNON HIT!")
-
-            invader_laser.hideturtle()
-            invader_laser.isshooting = False
-
-            cannon.lostlife()
-            score.updatelives()
-
-    for laser in [cannon_laser, invader_laser]:                 #* barrier taking a hit from cannon or invader  
+    for laser in [cannon_laser] + invader_lasers:               #* barrier taking a hit from cannon or invader  
         if laser.isshooting:
             for barricade in barricades:
                 if barricade.damagestatus > 0:
                     if laser.distance(barricade) < 35:
-                        print("BARRICADE HIT!")
                         barricade.gothit()
+                        if barricade.damagestatus == 0:
+                            gamestatus.updatestatus("BARRICADE DESTROYED!")
                         laser.hideturtle()
                         laser.isshooting = False
                         break
+
+    for invader in invaders:                                    #* check whether all invaders have been destroyed
+        if invader.isalive:
+            alldestroyed = False
+            break
+
+
+
+    if cannon_laser.isshooting:                                 #* detecting hit to invader 
+        for invader in alive_invaders:
+            if cannon_laser.distance(invader) < 25:
+                gamestatus.updatestatus("INVADER HIT!")
+                cannon_laser.hideturtle()
+                cannon_laser.isshooting = False
+                invader.gothit()
+                score.updatepoints(10)
+                break
+
+    for laser in invader_lasers:                                 #* detecting hit to cannon 
+        if laser.isshooting and not cannon.gothit:         
+            if laser.distance(cannon) < 25:
+                laser.hideturtle()
+                laser.isshooting = False
+
+                cannon.lostlife()
+                gamestatus.updatestatus("CANNON HIT!")
+                score.updatelives()
+                break 
+
+    #if alldestroyed and score.lives > 0:    #! TESTING NOW WITH UNLIMITED LIVES, BUT NEED TO CHANGE LATER 
+    if alldestroyed:
+        gamestatus.updatestatus("INVASION STOPPED!")
+        victory = True 
 
     for invader in alive_invaders:                             #* position overrun and all is lost
         if invader.isalive and invader.ycor() <= cannon.ycor() + 40:
             score.lives = 0
             score.updatedisplay()
-            print("GAME OVER - ALIENS HAVE OVERRUN THE DEFENSE!")
+            gamestatus.updatestatus("POSITION OVERRUN!")
             break
 
 
@@ -133,13 +149,15 @@ ROWSPACE = 70
 COLUMNSPACE = 40
 
 invader_moves = 0
-next_shot = random.randint(1, 5)
+next_shot = random.randint(257, 541)
 barricades = []
 invaders = []
 invader_lasers = []
 formation_direction = 1
 formation_speed = 2
 formation_drop = BASE
+victory = False 
+
 
 
 turtle_colors = [
@@ -235,8 +253,7 @@ class Barricade(turtle.Turtle):
                 elif self.damagestatus == 2: self.color("orange")
                 elif self.damagestatus == 1: self.color("red")
                 elif self.damagestatus == 0: self.hideturtle()
-                                                
-
+                                             
 class LaserShot(turtle.Turtle):
     def __init__(self):
         super().__init__()
@@ -302,6 +319,28 @@ class ScoreBoard(turtle.Turtle):
             self.updatedisplay()
 
 
+class StatusMessage(turtle.Turtle):
+    def __init__(self):
+        super().__init__()
+        self.hideturtle()
+        self.penup()
+        self.color("yellow")
+        self.goto(0, 230)
+
+    def updatestatus(self, message):
+        self.clear()
+        self.write(
+            message,
+            align="center",
+            font=("Arial", 14, "bold")
+        )
+
+        screen.ontimer(self.hidestatus, 1000)
+
+
+    def hidestatus(self):
+            self.clear()
+
 #! getting started
 
 clear_screen()  # - text based
@@ -343,7 +382,6 @@ cannon.goto(0, -250)
 cannon_laser = LaserShot()
 cannon_laser.goto(0, -220)
 
-
 positions = [
     (-WIDTH/2+BASE*5,-180),
     (0,-180),
@@ -358,6 +396,7 @@ for position in positions:
 
 
 score = ScoreBoard()
+gamestatus = StatusMessage()
 
 screen.update()                                         #- manually refresh the screen
 screen.listen()                                         #- enable keyboard event listening

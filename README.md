@@ -168,38 +168,41 @@ Day 100 - Analyze Dealths involving Police in the United States
             - Create values and methods to "take the hit" (from both sides) and change color (or remove) ✔
             - Destry barrier if colides with an invader ✔
                        
-   🏁 Milestone - A single invader and cannon can shoot, register hits, update scores, and interact with destructible bunkers.
+   🏁 Milestone - A single invader and cannon can shoot, register hits, update scores, and interact with destructible bunkers. - tag 'prototype' 
 
 3. Complete the Minimum Viable Prototype
 
-   a. Create an Invader Formation
+   a. Create an invader formation - tag 'formation' ☑️
         i. Yes, create list of invaders ✔
         ii. Figure out how t make them all move together ✔
         iii. Hmmm, make them all change direction together ✔
         iv. Collision with barricade ✔
         v. Collision with cannon ❌
-        vi. Position overrun and game over
+        vi. Position overrun ✔
+        vii.  Updated shooting of lasers for the array. ✔
 
-        
-        
+   b. Implement Game Over, Reset, Quit, etc. ☑️
+    - When something happens, display just under the scoreboard -
+        - Invader Hit ✔
+        - Cannon Hit ✔
+        - Lost Barricade ✔
+        - Cannons Destroyed ✔
+            - Issue with losing life
+            - Issue with barricade working
+        - Formation Destroyed ✔
 
-   b. Implement Scoring
-    - Award points for destroying invaders.
-    - Display the current score.
-    - Track remaining lives.
 
-   c. Implement Game-Over & Restat Conditions
-    - End the game when the player loses all lives.
-    - End the game when invaders reach the bottom.
-    - Display a victory message when all invaders are destroyed.
-    - Display a game-over message when the player loses.
-    - Allow the player to restart the game.
-    - Setup option to quit game at any time 
+    c. End game 
+        - End game when all lives are lost and stop moving the formation
+        - End game when position overrun and stop moving the formation
+        - Display message when all invaders killed
+        - Allow the player to restart the game.
+        - Setup option to quit game at any time 
 
-   d. Finalize the Project
-        - Address Control C
+   c. Clean ujp the code 
+        - Look for ! TESTING NOW WITH UNLIMITED LIVES, BUT NEED TO CHANGE LATER 
         - Clean up comments
-        - Note out of scope makign this perfectly like the game
+        - Note out of scope making this perfectly like the game
             
    🏁 Milestone - A playable Space Invaders MVP with movement, shooting, collision detection, scoring, destructible bunkers, and win/loss conditions.
 
